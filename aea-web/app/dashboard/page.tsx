@@ -2,9 +2,45 @@ import { auth } from "@/auth";
 import { redirect } from "next/navigation";
 import Image from "next/image";
 import Link from "next/link";
+import { getOutlookInbox, getUserOneDriveData } from "@/lib/microsoft-graph";
 import { logoutUser } from "@/lib/auth-actions";
 import { Button } from "@/components/ui/button";
-import { LogOut, Construction } from "lucide-react";
+import {
+  Mail,
+  FolderKanban,
+  Folder,
+  FileText,
+  PlusCircle,
+  Edit3,
+  X,
+  LogOut,
+  ExternalLink,
+} from "lucide-react";
+
+interface OutlookEmail {
+  id: string;
+  subject: string;
+  bodyPreview: string;
+  receivedDateTime: string;
+  isRead: boolean;
+  webLink?: string;
+  from?: {
+    emailAddress?: {
+      name?: string;
+      address?: string;
+    };
+  };
+}
+
+interface OneDriveItem {
+  id: string;
+  name: string;
+  webUrl: string;
+  lastModifiedDateTime?: string;
+  folder?: { childCount?: number };
+  file?: { mimeType?: string };
+  sourceType?: string;
+}
 
 export default async function DashboardPage() {
   const session = await auth();
@@ -20,6 +56,20 @@ export default async function DashboardPage() {
   }
 
   // 3. Se ha dominio OK ma NON è admin, mostra questa pagina (futura Member Personal Area)
+
+  const [emails, oneDriveData]: [
+    OutlookEmail[],
+    { items: OneDriveItem[]; driveWebUrl: string }
+  ] = await Promise.all([
+    getOutlookInbox().catch(() => []),
+    getUserOneDriveData().catch(() => ({
+      items: [],
+      driveWebUrl: "https://www.office.com/launch/onedrive",
+    })),
+  ]);
+
+  const oneDriveItems = oneDriveData.items;
+
   return (
     <div className="min-h-screen flex flex-col bg-gray-50 text-gray-900">
       <header className="w-full bg-white border-b border-gray-200 px-3 sm:px-6 py-3 sm:py-4 flex flex-nowrap items-center justify-between gap-2 sticky top-0 z-40 shadow-sm">
@@ -36,7 +86,7 @@ export default async function DashboardPage() {
 
         <div className="flex items-center gap-3 sm:gap-6 min-w-0">
           <span className="text-xs sm:text-lg md:text-xl font-black tracking-wider uppercase text-gray-900 truncate">
-            AREA PERSONALE SOCIO
+            MEMBER PERSONAL AREA
           </span>
 
           <form action={logoutUser} className="shrink-0">
@@ -52,35 +102,169 @@ export default async function DashboardPage() {
         </div>
       </header>
 
-      <main className="flex-1 w-full max-w-[1200px] mx-auto px-4 sm:px-6 py-12 flex flex-col items-center justify-center">
-        <div className="bg-white border border-gray-200 shadow-sm rounded-2xl p-8 sm:p-12 max-w-lg w-full text-center flex flex-col items-center">
-          <div className="w-16 h-16 bg-amber-50 rounded-full flex items-center justify-center mb-6 text-amber-600">
-            <Construction className="w-8 h-8" />
-          </div>
-
-          <span className="inline-block px-3 py-1 mb-3 text-xs font-semibold tracking-wider text-amber-800 uppercase bg-amber-100 rounded-full">
-            In Sviluppo
-          </span>
-
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-gray-900 mb-2">
-            PAGINA IN AGGIORNAMENTO
+      <main className="flex-1 w-full max-w-[1600px] mx-auto px-4 sm:px-6 py-6 sm:py-8 flex flex-col">
+        <div className="mb-6 sm:mb-8">
+          <h1 className="text-xl sm:text-2xl md:text-3xl font-extrabold tracking-tight text-gray-900 uppercase">
+            WELCOME BACK {session.user.name || "SOCIO"}
           </h1>
+        </div>
 
-          <p className="text-sm text-gray-600 mb-6">
-            Ciao{" "}
-            <span className="font-semibold text-gray-900">
-              {session.user.name || session.user.email}
-            </span>
-            , il tuo account con dominio autorizzato è stato verificato con
-            successo. La tua area personale dedicata è attualmente in fase di
-            allestimento.
-          </p>
-
-          <div className="w-full border-t border-gray-100 pt-6 mt-2">
-            <div className="text-xs text-gray-400">
-              Accesso effettuato come utente standard
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 flex-1">
+          {/* COLONNA 1: OUTLOOK INBOX */}
+          <section className="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden h-[500px] lg:h-[650px]">
+            <div className="px-5 py-4 border-b border-gray-100 bg-blue-50/50 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <Mail className="w-5 h-5 text-blue-600" />
+                <h2 className="font-bold text-gray-800">Outlook Inbox</h2>
+              </div>
+              <a
+                href="https://outlook.office.com"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-blue-600 bg-white border border-blue-200 rounded-md hover:bg-blue-50 transition-colors shadow-2xs"
+              >
+                <span>View all</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
             </div>
-          </div>
+
+            <div className="flex-1 overflow-y-auto divide-y divide-gray-100 p-2">
+              {emails.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center text-center p-6 text-gray-400">
+                  <Mail className="w-10 h-10 mb-2 opacity-40" />
+                  <p className="text-sm font-medium">Nessuna email trovata</p>
+                  <p className="text-xs mt-1">
+                    Controlla che il permesso Mail.Read sia attivo su Azure.
+                  </p>
+                </div>
+              ) : (
+                emails.map((email) => (
+                  <a
+                    key={email.id}
+                    href={email.webLink}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className={`block p-3.5 rounded-lg transition-colors hover:bg-gray-50 group ${
+                      !email.isRead ? "bg-blue-50/30" : ""
+                    }`}
+                  >
+                    <div className="flex items-center justify-between gap-2 mb-1">
+                      <span
+                        className={`text-xs truncate ${
+                          !email.isRead
+                            ? "font-bold text-gray-900"
+                            : "font-medium text-gray-600"
+                        }`}
+                      >
+                        {email.from?.emailAddress?.name ||
+                          email.from?.emailAddress?.address ||
+                          "Mittente sconosciuto"}
+                      </span>
+                      <span className="text-[11px] text-gray-400 shrink-0">
+                        {new Date(email.receivedDateTime).toLocaleDateString(
+                          "it-IT",
+                          { day: "2-digit", month: "short" }
+                        )}
+                      </span>
+                    </div>
+
+                    <div className="flex items-center justify-between gap-1 mb-1">
+                      <p
+                        className={`text-sm truncate ${
+                          !email.isRead
+                            ? "font-semibold text-gray-900 group-hover:text-blue-600"
+                            : "text-gray-700 group-hover:text-blue-600"
+                        } transition-colors`}
+                      >
+                        {email.subject || "(Nessun oggetto)"}
+                      </p>
+                      <ExternalLink className="w-3.5 h-3.5 text-gray-400 group-hover:text-blue-600 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                    </div>
+
+                    <p className="text-xs text-gray-500 line-clamp-2">
+                      {email.bodyPreview}
+                    </p>
+                  </a>
+                ))
+              )}
+            </div>
+          </section>
+
+           {/* COLONNA 2: ONEDRIVE & GRUPPI */}
+          <section className="bg-white rounded-xl border border-gray-200 shadow-sm flex flex-col overflow-hidden h-[500px] lg:h-[650px]">
+            <div className="px-5 py-4 border-b border-gray-100 bg-teal-50/50 flex items-center justify-between">
+              <div className="flex items-center gap-2.5">
+                <FolderKanban className="w-5 h-5 text-teal-600" />
+                <h2 className="font-bold text-gray-800">OneDrive</h2>
+              </div>
+              <a
+                href={oneDriveData.driveWebUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-teal-600 bg-white border border-teal-200 rounded-md hover:bg-teal-50 transition-colors shadow-2xs"
+              >
+                <span>View all</span>
+                <ExternalLink className="w-3 h-3" />
+              </a>
+            </div>
+
+            <div className="flex-1 overflow-y-auto divide-y divide-gray-100 p-2">
+              {oneDriveItems.length === 0 ? (
+                <div className="h-full flex flex-col items-center justify-center text-center p-6 text-gray-400">
+                  <FolderKanban className="w-10 h-10 mb-2 opacity-40" />
+                  <p className="text-sm font-medium">
+                    Nessuna cartella o file trovato
+                  </p>
+                  <p className="text-xs mt-1">
+                    Controlla che i permessi Files.Read.All e GroupMember.Read.All siano attivi su Azure.
+                  </p>
+                </div>
+              ) : (
+                oneDriveItems.map((item) => (
+                  <a
+                    key={item.id}
+                    href={item.webUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="flex items-center justify-between gap-3 p-3.5 rounded-lg hover:bg-teal-50/40 transition-colors group"
+                  >
+                    <div className="flex items-center gap-3 min-w-0">
+                      {item.folder ? (
+                        <Folder className="w-5 h-5 text-teal-600 shrink-0 fill-teal-50" />
+                      ) : (
+                        <FileText className="w-5 h-5 text-gray-400 shrink-0" />
+                      )}
+                      <div className="min-w-0">
+                        <h3 className="font-semibold text-sm text-gray-900 group-hover:text-teal-700 transition-colors truncate">
+                          {item.name || "Elemento senza nome"}
+                        </h3>
+                        <p className="text-[11px] text-gray-400 mt-0.5">
+                          {item.sourceType ? `${item.sourceType} • ` : ""}
+                          {item.folder
+                            ? `Cartella${
+                                typeof item.folder.childCount === "number"
+                                  ? ` (${item.folder.childCount} elementi)`
+                                  : ""
+                              }`
+                            : "File"}
+                          {item.lastModifiedDateTime &&
+                            ` • ${new Date(
+                              item.lastModifiedDateTime
+                            ).toLocaleDateString("it-IT", {
+                              day: "2-digit",
+                              month: "short",
+                            })}`}
+                        </p>
+                      </div>
+                    </div>
+
+                    <ExternalLink className="w-4 h-4 text-gray-400 group-hover:text-teal-600 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity" />
+                  </a>
+                ))
+              )}
+            </div>
+          </section>
+
         </div>
       </main>
     </div>
