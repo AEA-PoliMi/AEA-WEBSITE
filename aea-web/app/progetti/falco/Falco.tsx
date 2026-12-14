@@ -8,11 +8,11 @@ import F11 from "/public/assets/Falco/1.jpg";
 import F12 from "/public/assets/Falco/2.jpg";
 import F13 from "/public/assets/Falco/3.jpg";
 import F14 from "/public/assets/Falco/4.gif";
-
 import F15 from "/public/assets/Falco/5.jpg";
 import F16 from "/public/assets/Falco/6.jpg";
+
 export const Falco = () => {
-  const data = [
+  {/*const data = [
     {
       title: "Meccanica",
       content: (
@@ -136,7 +136,7 @@ export const Falco = () => {
         </div>
       ),
     },
-  ];
+  ];*/}
 
   return (
     <section>
@@ -155,8 +155,9 @@ export const Falco = () => {
           <div className="flex-1 font-bold flex justify-center items-center">
             <span className="text-7xl md:text-8xl xl:text-9xl">FALCO</span>
           </div>
+          <div className="flex-1 font-normal flex justify-center items-center">IN AGGIORNAMENTO</div>
         </div>
-        <Timeline data={data} />
+        {/*<Timeline data={data} />*/}
       </div>
     </section>
   );
