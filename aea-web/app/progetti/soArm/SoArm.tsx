@@ -12,7 +12,7 @@ import F15 from "/public/assets/ArmAi/1.jpg";
 import F16 from "/public/assets/ArmAi/3.jpg";
 
 export const SoArm = () => {
-  const data = [
+  {/*const data = [
     {
       title: "3D Printing",
       content: (
@@ -128,7 +128,7 @@ export const SoArm = () => {
         </div>
       ),
     },
-  ];
+  ];*/}
 
   return (
     <section>
@@ -147,8 +147,9 @@ export const SoArm = () => {
           <div className="flex-1 font-bold flex justify-center items-center">
             <span className="text-7xl md:text-8xl xl:text-9xl">SO-ARM</span>
           </div>
+          <div className="flex-1 font-normal flex justify-center items-center">IN AGGIORNAMENTO</div>
         </div>
-        <Timeline data={data} />
+        {/*<Timeline data={data} />*/}
       </div>
     </section>
   );

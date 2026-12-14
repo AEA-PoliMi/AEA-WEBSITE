@@ -12,7 +12,7 @@ import F15 from "/public/assets/Drift/5.jpg";
 import F16 from "/public/assets/Drift/6.jpg";
 
 export const Drift = () => {
-  const data = [
+  {/*const data = [
     {
       title: "Struttura",
       content: (
@@ -133,7 +133,7 @@ export const Drift = () => {
         </div>
       ),
     },
-  ];
+  ];*/}
 
   return (
     <section>
@@ -152,8 +152,9 @@ export const Drift = () => {
           <div className="flex-1 font-bold flex justify-center items-center">
             <span className="text-7xl md:text-8xl xl:text-9xl">DRIFT</span>
           </div>
+          <div className="flex-1 font-normal flex justify-center items-center">IN AGGIORNAMENTO</div>
         </div>
-        <Timeline data={data} />
+        {/*<Timeline data={data} />*/}
       </div>
     </section>
   );

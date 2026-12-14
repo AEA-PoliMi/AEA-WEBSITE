@@ -10,8 +10,9 @@ import F15 from "/public/assets/Sapiens/3.jpg";
 import F16 from "/public/assets/Sapiens/4.jpg";
 import F13 from "/public/assets/Sapiens/5.jpg";
 import F14 from "/public/assets/Sapiens/6.jpg";
+
 export const Sapiens = () => {
-  const data = [
+  {/*const data = [
     {
       title: "Meccanica & Elettronica",
       content: (
@@ -133,7 +134,7 @@ export const Sapiens = () => {
         </div>
       ),
     },
-  ];
+  ];*/}
 
   return (
     <section>
@@ -152,8 +153,9 @@ export const Sapiens = () => {
           <div className="flex-1 font-bold flex justify-center items-center">
             <span className="text-7xl md:text-8xl xl:text-9xl">SAPIENS</span>
           </div>
+          <div className="flex-1 font-normal flex justify-center items-center">IN AGGIORNAMENTO</div>
         </div>
-        <Timeline data={data} />
+        {/*<Timeline data={data} />*/}
       </div>
     </section>
   );
